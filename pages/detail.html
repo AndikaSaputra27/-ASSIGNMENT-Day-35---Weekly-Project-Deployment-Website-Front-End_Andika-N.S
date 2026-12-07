@@ -1,0 +1,75 @@
+<script src="../assets/js/config.js"></script>
+<script>
+  const boxDetail = document.getElementById("detail-container");
+  const teksLoading = document.getElementById("loading");
+
+  const params = new URLSearchParams(window.location.search);
+  const idProduk = params.get("id");
+  const idxFoto = parseInt(params.get("idx")) || 0;
+
+  const fotoCadangan = [
+    "../assets/images/keyboard-01.jpg",
+    "../assets/images/keyboard-02.jpg",
+    "../assets/images/keyboard-03.jpg",
+    "../assets/images/keyboard-04.jpg",
+    "../assets/images/keyboard-05.jpg",
+    "../assets/images/keyboard-06.jpg",
+    "../assets/images/keyboard-07.jpg",
+    "../assets/images/keyboard-08.jpg"
+  ];
+
+  async function muatDetail() {
+    if (!idProduk) {
+      teksLoading.textContent = "Produk tidak ditemukan.";
+      return;
+    }
+
+    try {
+      const respon = await fetch(
+        CONFIG.API_BASE_URL + CONFIG.ENDPOINTS.PRODUCTS + "/" + idProduk,
+        { headers: CONFIG.getHeaders() }
+      );
+
+      if (!respon.ok) {
+        throw new Error("Gagal mengambil detail produk.");
+      }
+
+      const hasil = await respon.json();
+      const item = hasil.data || hasil;
+
+      teksLoading.style.display = "none";
+
+      const foto = item.image || item.image_url || fotoCadangan[idxFoto % fotoCadangan.length];
+      const nama = item.name || item.title || "Keyboard Mechanical";
+      const harga = item.price ? "Rp " + Number(item.price).toLocaleString("id-ID") : "Cek Harga";
+      const stok = item.stock !== undefined ? item.stock : "Tersedia";
+
+      boxDetail.innerHTML = `
+        <div class="detail-box">
+          <div>
+            <img src="${foto}" alt="${nama}">
+          </div>
+          <div>
+            <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem;">${nama}</h2>
+            <p style="font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem;">
+              ${harga}
+            </p>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+              ${item.description || "Keyboard mechanical dengan switch responsif dan build quality kokoh."}
+            </p>
+            <p style="margin-bottom: 1.5rem;"><strong>Stok:</strong> ${stok}</p>
+            <button class="btn" id="btn-beli">Beli Sekarang</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-beli").addEventListener("click", function () {
+        alert("Produk berhasil ditambahkan ke keranjang.");
+      });
+    } catch (err) {
+      teksLoading.textContent = err.message;
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", muatDetail);
+</script>

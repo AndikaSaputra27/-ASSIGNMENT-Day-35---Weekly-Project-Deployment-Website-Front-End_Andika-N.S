@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Yuka Store</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Yuka Store</h1>
+    <nav>
+      <a href="../index.html">Beranda</a>
+      <a href="./login.html">Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="auth-container">
+      <h2>Masuk ke Akun</h2>
+      <p id="pesan-error" style="color: var(--danger); font-size: 0.9rem; margin-bottom: 1rem; display: none;"></p>
+
+      <form id="form-login">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="nama@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Masukkan password" required />
+        </div>
+
+        <button type="submit" class="btn" id="btn-submit">Masuk</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="../assets/js/config.js"></script>
+  <script>
+    const formLogin = document.getElementById("form-login");
+    const pesanError = document.getElementById("pesan-error");
+    const btnSubmit = document.getElementById("btn-submit");
+
+    formLogin.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      pesanError.style.display = "none";
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Memproses...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch(CONFIG.API_BASE_URL + CONFIG.ENDPOINTS.LOGIN, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Email atau password salah.");
+        }
+
+        // Simpan token jika backend mengembalikannya
+        const token = data.token || (data.data && data.data.token);
+        if (token) {
+          localStorage.setItem("yuka_token", token);
+        }
+
+        window.location.href = "../index.html";
+      } catch (err) {
+        pesanError.textContent = err.message;
+        pesanError.style.display = "block";
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Masuk";
+      }
+    });
+  </script>
+</body>
+</html>
